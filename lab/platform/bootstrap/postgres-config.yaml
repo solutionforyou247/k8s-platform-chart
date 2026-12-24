@@ -39,8 +39,6 @@ spec:
     - /spec/enableSuperuserAccess
     - /spec/failoverDelay
     - /spec/logLevel
-    - /spec/managed/roles/0/connectionLimit
-    - /spec/managed/roles/0/inherit
     - /spec/maxSyncReplicas
     - /spec/minSyncReplicas
     - /spec/monitoring
