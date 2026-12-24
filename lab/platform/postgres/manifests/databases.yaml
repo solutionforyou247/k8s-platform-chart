@@ -37,3 +37,20 @@ spec:
   cluster:
     name: lab-pg
   databaseReclaimPolicy: retain
+---
+# Ledgerline's ledger. Owned by the migration role, so the schema, triggers
+# and row-level-security policies belong to it and the runtime role
+# (ledgerline_app) only gets the grants the migration hands out.
+# btree_gist is created by the migration itself; it is a trusted extension,
+# so the database owner can create it without superuser.
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: ledgerline
+  namespace: data
+spec:
+  name: ledgerline
+  owner: ledgerline_owner
+  cluster:
+    name: lab-pg
+  databaseReclaimPolicy: retain

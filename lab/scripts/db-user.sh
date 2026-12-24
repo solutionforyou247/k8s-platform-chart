@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # Create a database role and its credentials for an application.
 #
-#   make db-user APP=trading [NAMESPACE=demo] [DB=trading]
+#   make db-user APP=trading [NAMESPACE=demo] [DB=trading] [ROLE=trading_app]
+#
+# ROLE defaults to <db>_app. Override it when an app needs a second role on
+# the same database, e.g. a schema owner that runs migrations.
 #
 # Generates a password, then writes two Secrets and commits neither:
 #
@@ -26,7 +29,8 @@ APP="${APP:-}"
 
 NAMESPACE="${NAMESPACE:-demo}"
 DB="${DB:-${APP//-/_}}"
-ROLE="${DB}_app"
+ROLE="${ROLE:-${DB}_app}"
+[[ "${ROLE}" =~ ^[a-z_][a-z0-9_]*$ ]] || die "ROLE must be a lowercase PostgreSQL identifier"
 CLUSTER_SECRET="pg-${APP}-credentials"
 APP_SECRET="${APP}-db"
 PG_HOST="lab-pg-rw.data.svc.cluster.local"

@@ -1,0 +1,30 @@
+# External application — the Helm chart lives with the app's code in
+# solutionforyou247/ledgerline; only the pointer lives here. Read by the lab-external
+# ApplicationSet.
+#
+# The split: the app repo owns how Ledgerline runs (chart, images,
+# values-lab.yaml); this repo owns what it runs on — the database and its two
+# roles (lab/platform/postgres) and the Secrets, created once per cluster:
+#   make db-user APP=ledgerline         NAMESPACE=ledgerline DB=ledgerline
+#   make db-user APP=ledgerline-migrate NAMESPACE=ledgerline DB=ledgerline ROLE=ledgerline_owner
+#   make app-secret APP=ledgerline NAMESPACE=ledgerline SECRET_NAME=ledgerline-secrets KEYS=LEDGERLINE_JWT_SECRET
+# Images: `make images` in the app repo (pushes to localhost:5111).
+#
+# Argo CD reads the repo with a read-only deploy key (Secret
+# argocd/repo-ledgerline), like the other private external repos.
+# Keep it flat: Argo CD's git generator parses it directly.
+name: ledgerline
+namespace: ledgerline
+repo: git@github.com:solutionforyou247/ledgerline.git
+# Named sourcePath, not path: a git files generator reserves `.path` for an
+# object describing this descriptor file, which silently shadows it.
+sourcePath: deploy/helm/ledgerline
+# Tracks main: the app repo is this lab's own and its chart is linted in CI.
+# Pin to a commit (as learning-platform does) if that ever stops being true.
+revision: main
+valueFiles:
+  - values-lab.yaml
+retry: true
+syncOptions:
+  - CreateNamespace=true
+  - ServerSideApply=true
