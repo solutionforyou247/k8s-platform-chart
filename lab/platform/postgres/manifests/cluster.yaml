@@ -88,3 +88,28 @@ spec:
         connectionLimit: -1
         passwordSecret:
           name: pg-vaultwarden-credentials
+      # Ledgerline needs two roles, because its tenant isolation depends on
+      # it: the owner runs migrations and owns the schema; the runtime role
+      # serves requests and is subject to row-level security (CNPG creates
+      # roles NOBYPASSRLS unless told otherwise). The migration grants to
+      # `ledgerline_app` by name, so that name is fixed.
+      - name: ledgerline_owner
+        ensure: present
+        login: true
+        superuser: false
+        createdb: false
+        createrole: false
+        inherit: true
+        connectionLimit: -1
+        passwordSecret:
+          name: pg-ledgerline-migrate-credentials
+      - name: ledgerline_app
+        ensure: present
+        login: true
+        superuser: false
+        createdb: false
+        createrole: false
+        inherit: true
+        connectionLimit: -1
+        passwordSecret:
+          name: pg-ledgerline-credentials
